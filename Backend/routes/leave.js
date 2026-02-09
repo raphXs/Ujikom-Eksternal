@@ -1,10 +1,10 @@
 const express = require('express')
 const router = express.Router()
 const { db } = require('../config/db')
-const { auth } = require('../middleware/auth')
+const { verifyToken } = require('../middleware/auth')
 
 // user ajukan cuti
-router.post('/', auth(['user']), (req, res) => {
+router.post('/', verifyToken, (req, res) => {
   const { start_date, end_date, reason } = req.body
 
   if (!start_date || !end_date || !reason) {
@@ -22,7 +22,7 @@ router.post('/', auth(['user']), (req, res) => {
 })
 
 // user lihat cuti sendiri
-router.get('/my', auth(['user']), (req, res) => {
+router.get('/my', verifyToken, (req, res) => {
   db.query(
     'SELECT * FROM leaves WHERE user_id=?',
     [req.user.id],
@@ -34,7 +34,7 @@ router.get('/my', auth(['user']), (req, res) => {
 })
 
 // admin lihat semua
-router.get('/', auth(['admin']), (req, res) => {
+router.get('/', verifyToken, (req, res) => {
   db.query('SELECT * FROM leaves', (err, data) => {
     if (err) return res.status(500).json(err)
     res.json(data)
@@ -42,7 +42,7 @@ router.get('/', auth(['admin']), (req, res) => {
 })
 
 // admin approve
-router.put('/:id/approve', auth(['admin']), (req, res) => {
+router.put('/:id/approve', verifyToken, (req, res) => {
   db.query(
     "UPDATE leaves SET status='approved' WHERE id=?",
     [req.params.id],

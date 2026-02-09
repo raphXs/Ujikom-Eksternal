@@ -1,15 +1,16 @@
-import './App.css'
+import React from 'react'
+import Login from './pages/Login'
+import DashboardUser from './pages/DashboardUser'
+import DashboardAdmin from './pages/DashboardAdmin'
+
 
 function App() {
+  const token = localStorage.getItem('token')
+  const role = localStorage.getItem('role')
 
-  return (
-    <>
-      <h1>dwaijddawkd</h1>
-      <p className="text-3xl font-bold underline">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+  if (!token || !role) return <Login />
+  if (role === 'admin') return <DashboardAdmin />
+  return <DashboardUser />
 }
 
 export default App
